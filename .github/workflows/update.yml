@@ -34,6 +34,8 @@ jobs:
         git config --local user.name "github-actions[bot]"
     - name: Execute Update
       id: update
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
       run: |
         . ./update.sh
         { echo "CUR_VERSION=$CUR_VERSION"; echo "NEW_VERSION=$NEW_VERSION"; echo "UPDATE_NEEDED=$UPDATE_NEEDED"; } >> "$GITHUB_ENV"
