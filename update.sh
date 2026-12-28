@@ -7,7 +7,14 @@ CUR_VERSION=""
 NEW_VERSION=""
 GIT_BRANCH=""
 
-upstream_versions=$(curl -s https://api.github.com/repos/humhub/humhub/releases | jq -r '.[] | select(.prerelease==false) | .name' | sort --version-sort)
+# An anonymous request shares the runner's address quota with every other job
+# on that address, and the API then answers with an error object in place of
+# the release list. A token gives the request a quota of its own.
+curl_args=(--fail --silent --show-error)
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+    curl_args+=(--header "Authorization: Bearer $GITHUB_TOKEN")
+fi
+upstream_versions=$(curl "${curl_args[@]}" https://api.github.com/repos/humhub/humhub/releases | jq -r '.[] | select(.prerelease==false) | .name' | sort --version-sort)
 
 HUMHUB_VERSION=$(cat versions.txt)
 MAJOR_VERSION=$(echo "$HUMHUB_VERSION" | cut -d'.' -f1)
